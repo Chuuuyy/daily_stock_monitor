@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [修复] 修复 `STOCK_LIST` 使用裸 A 股代码时 Baostock 等数据源 fallback 的内部格式转换，保持用户配置继续使用 6 位股票编号。
 - [文档] 补齐告警中心 P8 文档与配置收口说明，明确 legacy JSON、高级规则、Web/API、Docker、GitHub Actions 与 Desktop 边界。
 - [修复] 飞书 `/自选` 首次配置时向非管理员显示本人用户 ID 和 `BOT_ADMIN_USERS` 配置说明，缺少令牌时提示配置 `WATCHLIST_GITHUB_TOKEN`。查看、修改自选股和触发分析仍需管理员权限。
+- [改进] CI 现同时检查推送到 `main` 的提交和以 `main` 为目标分支的 PR。
 
 ## [3.18.0] - 2026-05-21
 

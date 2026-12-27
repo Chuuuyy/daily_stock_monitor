@@ -76,7 +76,7 @@ docs: update README deployment section
 
 ### CI Checks
 
-After opening a PR, CI will automatically run the following PR checks:
+CI runs automatically on pushes to `main` and on pull requests targeting `main`.
 
 | Check | Description | Required |
 |-------|-------------|:--------:|
