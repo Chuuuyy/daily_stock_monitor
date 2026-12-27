@@ -34,6 +34,11 @@ def _build_mock_ticker(
     return ticker
 
 
+def _dividend_now(tz=None) -> pd.Timestamp:
+    """Anchor the trailing 365-day window in the dividend index's timezone."""
+    return pd.Timestamp("2026-06-01", tz=tz)
+
+
 class TestYfinanceSymbolConversion(unittest.TestCase):
     def test_us_passthrough(self) -> None:
         self.assertEqual(_convert_to_yf_symbol("AAPL"), "AAPL")
@@ -93,17 +98,18 @@ class TestYfinanceFundamentalAdapter(unittest.TestCase):
                 pd.Timestamp("2025-12-31"): {"Operating Cash Flow": 3.5e10},
             }
         )
+        # The oldest payment falls outside the trailing year.
         dividends = pd.Series(
-            [0.26, 0.26, 0.26, 0.27],
+            [0.26, 0.26, 0.26, 0.26, 0.27],
             index=pd.DatetimeIndex(
-                ["2025-08-11", "2025-11-10", "2026-02-09", "2026-05-11"],
+                ["2025-05-12", "2025-08-11", "2025-11-10", "2026-02-09", "2026-05-11"],
                 tz="America/New_York",
             ),
             name="Dividends",
         )
         ticker = _build_mock_ticker(info, income_df_with_yoy, cashflow_df, dividends)
 
-        with patch("yfinance.Ticker", return_value=ticker):
+        with patch("yfinance.Ticker", return_value=ticker), patch.object(pd.Timestamp, "now", _dividend_now):
             bundle = YfinanceFundamentalAdapter().get_fundamental_bundle("AAPL")
 
         self.assertEqual(bundle["status"], "partial")
@@ -190,7 +196,7 @@ class TestYfinanceFundamentalAdapter(unittest.TestCase):
         )
         ticker = _build_mock_ticker(info, dividends=dividends)
 
-        with patch("yfinance.Ticker", return_value=ticker):
+        with patch("yfinance.Ticker", return_value=ticker), patch.object(pd.Timestamp, "now", _dividend_now):
             bundle = YfinanceFundamentalAdapter().get_fundamental_bundle("HK09988")
 
         fr = bundle["earnings"]["financial_report"]
