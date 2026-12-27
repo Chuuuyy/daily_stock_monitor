@@ -11,7 +11,7 @@ from typing import Iterable, List, Optional
 import requests
 
 from bot.commands.base import BotCommand
-from bot.models import BotMessage, BotResponse
+from bot.models import BotMessage, BotResponse, Platform
 from src.data.stock_mapping import STOCK_NAME_MAP
 from src.services.name_to_code_resolver import resolve_name_to_code
 
@@ -25,6 +25,14 @@ _CRYPTO_ALIASES = {
     "ethereum": "ETH",
     "以太坊": "ETH",
 }
+
+
+def _github_token() -> str:
+    for key in ("WATCHLIST_GITHUB_TOKEN", "GITHUB_PAT", "GITHUB_TOKEN"):
+        token = os.getenv(key, "").strip()
+        if token:
+            return token
+    return ""
 
 
 @dataclass
@@ -42,12 +50,7 @@ class GitHubActionsClient:
             or os.getenv("GITHUB_REPOSITORY")
             or "Chuuuyy/daily_stock_monitor"
         ).strip()
-        token = (
-            os.getenv("WATCHLIST_GITHUB_TOKEN")
-            or os.getenv("GITHUB_PAT")
-            or os.getenv("GITHUB_TOKEN")
-            or ""
-        ).strip()
+        token = _github_token()
         if not token:
             raise RuntimeError("缺少 GitHub Token。请配置 WATCHLIST_GITHUB_TOKEN 或 GITHUB_PAT。")
         return cls(repo=repo, token=token)
@@ -133,7 +136,28 @@ class WatchlistCommand(BotCommand):
     def admin_only(self) -> bool:
         return True
 
+    def admin_required_response(self, message: BotMessage) -> BotResponse:
+        if message.platform != Platform.FEISHU:
+            return super().admin_required_response(message)
+        return self._setup_help(message, needs_admin=True, needs_token=not _github_token())
+
+    @staticmethod
+    def _setup_help(message: BotMessage, *, needs_admin: bool, needs_token: bool) -> BotResponse:
+        lines = [
+            "**自选股配置**",
+            f"你的飞书用户 ID 是 `{message.user_id}`。" if message.user_id else "未获取到你的飞书用户 ID。",
+        ]
+        if needs_admin:
+            lines.append("管理自选股需要管理员权限。请联系部署者将你的飞书用户 ID 加入 `BOT_ADMIN_USERS`。")
+        if needs_token:
+            lines.append("缺少 GitHub 令牌。请在机器人运行环境中配置 `WATCHLIST_GITHUB_TOKEN`，不要在聊天中发送令牌。")
+        lines.append("更新配置后，重启机器人并重新发送 `/自选`。")
+        return BotResponse.markdown_response("\n".join(lines))
+
     def execute(self, message: BotMessage, args: List[str]) -> BotResponse:
+        if message.platform == Platform.FEISHU and not _github_token():
+            return self._setup_help(message, needs_admin=False, needs_token=True)
+
         action, raw_items = self._parse_action(args)
 
         if action == "list":

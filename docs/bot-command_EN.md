@@ -155,6 +155,7 @@ class BotCommand(ABC):
 | `/analyze` | Analyze a specific stock | `/analyze AAPL` or `/analyze 600519` |
 | `/ask` | Single-turn question about a stock or the market | `/ask what is RSI for AAPL` |
 | `/batch` | Batch-analyze your configured watchlist | `/batch` |
+| `/watchlist` | In Feishu, get your user ID and [setup instructions](bot/feishu-bot-config.md#在飞书里修改每日自选股) on first use. Only admins can view or edit the watchlist or trigger a run. | `/自选` |
 | `/chat` | Multi-turn strategy chat (maintains conversation context) | `/chat` |
 | `/market` | Market review (A-shares / US stocks) | `/market` |
 | `/help` | Show help text | `/help` |

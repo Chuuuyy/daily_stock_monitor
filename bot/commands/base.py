@@ -96,6 +96,10 @@ class BotCommand(ABC):
         """
         return False
 
+    def admin_required_response(self, message: BotMessage) -> BotResponse:
+        """分发器拒绝非管理员执行命令时返回的提示。"""
+        return BotResponse.error_response(f"此命令需要管理员权限。你的用户ID: {message.user_id}")
+
     @abstractmethod
     def execute(self, message: BotMessage, args: List[str]) -> BotResponse:
         """

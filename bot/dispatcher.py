@@ -280,9 +280,7 @@ class CommandDispatcher:
             )
 
         if command.admin_only and not self.is_admin(message.user_id):
-            return cmd_name, args, None, BotResponse.error_response(
-                f"此命令需要管理员权限。你的用户ID: {message.user_id}"
-            )
+            return cmd_name, args, None, command.admin_required_response(message)
 
         error_msg = command.validate_args(args)
         if error_msg:

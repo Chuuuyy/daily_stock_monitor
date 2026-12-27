@@ -47,17 +47,11 @@ FEISHU_STREAM_ENABLED=true
 
 ### 在飞书里修改每日自选股
 
-Stream Bot 启用后，可以使用管理员命令修改 GitHub Actions 的 `STOCK_LIST` 变量：
+启用 Stream Bot 后，先私聊机器人发送 `/自选`。非管理员也能看到自己的飞书用户 ID（优先使用 `open_id`）。如需管理自选股，请让部署者将该 ID 加入 `BOT_ADMIN_USERS`，多个 ID 用英文逗号分隔。
 
-```text
-/自选 兆易创新 立讯精密 福晶科技
-/自选 add 比特币
-/自选 remove 立讯精密
-/自选
-/自选 run
-```
+机器人依次读取 `WATCHLIST_GITHUB_TOKEN`、`GITHUB_PAT` 和 `GITHUB_TOKEN`。如果都未配置，管理员和非管理员都会看到补充 `WATCHLIST_GITHUB_TOKEN` 的提示。请在机器人运行环境中配置令牌，切勿在聊天中发送。
 
-需要额外配置：
+#### 配置示例
 
 ```bash
 BOT_ADMIN_USERS=你的飞书用户ID
@@ -67,7 +61,17 @@ WATCHLIST_DAILY_WORKFLOW=00-daily-analysis.yml
 WATCHLIST_WORKFLOW_REF=main
 ```
 
-`WATCHLIST_GITHUB_TOKEN` 建议使用 Fine-grained PAT，只授权当前仓库，并开启 Actions variables 写权限；如果要使用 `/自选 run`，还需要 Actions workflow dispatch 相关权限。
+`WATCHLIST_GITHUB_TOKEN` 建议使用 Fine-grained PAT，只授权当前仓库，并开启 Actions variables 写权限。使用 `/自选 run` 还需要 Actions workflow dispatch 相关权限。
+
+配置后重启机器人，再发送 `/自选` 验证。只有管理员能通过该命令查看或修改 GitHub Actions 的 `STOCK_LIST` 变量，以及触发分析。
+
+```text
+/自选
+/自选 兆易创新 立讯精密 福晶科技
+/自选 add 比特币
+/自选 remove 立讯精密
+/自选 run
+```
 
 ## Webhook 推送的正确配置步骤
 

@@ -191,6 +191,8 @@ class CommandDispatcher:
 
 | /batch | /b, 批量 | 批量分析自选股 | `/batch` |
 
+| /watchlist | /watch, 自选, 自选股, 关注 | 在飞书中查看[配置提示](bot/feishu-bot-config.md#在飞书里修改每日自选股)和本人用户 ID。仅管理员可查看、修改自选股或触发分析 | `/自选` |
+
 | /help | /h, 帮助 | 显示帮助信息 | `/help` |
 
 | /status | /s, 状态 | 系统状态 | `/status` |
